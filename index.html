@@ -46,14 +46,14 @@
   <section class="wrap split" id="how">
     <div>
       <h2>How TempleDB works</h2>
-      <ol class="steps">
-        <li data-icon="10"><div><h3>Boot TempleOS</h3>
-          <p>A background worker loads TempleOS and its RedSea disk through WebAssembly. The page sends your search to <code>Request.TXT</code>.</p></div></li>
-        <li data-icon="11"><div><h3>Run the query in HolyC</h3>
-          <p><a href="https://github.com/neonprecinct/TempleOS-Node/blob/main/TempleDB.HC">TempleDB.HC</a> scans <code>TempleDB.TXT</code>, writes the matches to <code>Results.TXT</code> and records the row IDs in <code>Trace.TXT</code>.</p></div></li>
-        <li data-icon="8"><div><h3>Save changes in this browser</h3>
-          <p>Rename Maze in the library. HolyC rewrites the table and the worker saves it in IndexedDB. Open the monitor and select <b>UPDATE</b> to see the change.</p></div></li>
-      </ol>
+      <ul class="steps">
+        <li data-icon="11"><div><h3>HolyC runs the search in both versions</h3>
+          <p>Inside TempleOS, <a href="https://github.com/neonprecinct/TempleOS-Node/blob/main/TempleDB.HC">TempleDB.HC</a> reads your search from <code>Request.TXT</code>, scans <code>TempleDB.TXT</code> and writes the matching rows to <code>Results.TXT</code>.</p></div></li>
+        <li data-icon="10"><div><h3>Here on GitHub Pages</h3>
+          <p>A Web Worker runs TempleOS in this tab. It passes your search to HolyC and returns the matches to the page. If you rename Maze in the library, the worker saves the updated table in your browser’s IndexedDB.</p></div></li>
+        <li data-icon="8"><div><h3>On a Node.js server</h3>
+          <p>Your browser sends the search to Node.js. Node.js passes it to HolyC and sends the matches back to your browser as JSON. When you edit a row, HolyC requests a sync and Node.js saves the table on Linux.</p></div></li>
+      </ul>
     </div>
     <section class="demo" aria-label="Live TempleDB search">
       <div class="demo-title"><h3>Try a query</h3><span id="status" class="connection" role="status">Starting TempleOS</span></div>
@@ -67,6 +67,10 @@
           <span id="count">TempleDB.TXT</span>
           <a id="trace" target="_blank" rel="noopener" href="./database/live.html" hidden>Inspect trace</a>
         </div>
+        <aside class="result-note">
+          <h3>Where does <code>Results.TXT</code> live?</h3>
+          <p>It stays on RedSea, the TempleOS disk in WebAssembly memory. Each search replaces its contents. Choose <b>Inspect trace</b> to see the row IDs HolyC wrote to <code>Trace.TXT</code>.</p>
+        </aside>
       </div>
     </section>
   </section>

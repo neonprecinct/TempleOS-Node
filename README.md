@@ -1,0 +1,67 @@
+# TempleOS for Node.js
+
+Run HolyC in a terminal, watch a maze solve itself, or try a small database backed by TempleOS. Node.js loads the TempleOS V5.03 WebAssembly port and its RedSea disk. The TempleOS compiler runs the HolyC code.
+
+Use Node.js 22.23.4 or newer. The runtime is included and the Node commands need no npm packages. Run them from the repository root. The shared folder and database server require Linux or WSL.
+
+## Start with Maze
+
+```sh
+node maze.cjs 42
+```
+
+[**Maze**](maze.cjs) uses HolyC to carve a 300-room maze, search it breadth-first and trace the shortest route. Node draws the search and solution in the terminal. With seed 42 the route from **S** to **E** takes **128 steps**. Run `node maze.cjs` for a fresh maze or `node maze.cjs 42 --plain` for a printable map.
+
+## Try the other programs
+
+| Command | What to expect |
+| --- | --- |
+| `node holyc.cjs "6*7;"` | The HolyC compiler returns 42. |
+| `node holyc.cjs total.HC` | Run a short HolyC file. The example returns 3750. |
+| `node example.cjs` | Call a HolyC function from JavaScript. |
+| `node bench.cjs` | Compare JavaScript Number, BigInt and HolyC on a repeated sum. |
+| `node prompt.cjs` | Work at the interactive TempleOS text prompt. |
+| `node prompt.cjs --mount` | Share supported text files with the Linux directory `~/TempleOS`. |
+| `node server.cjs --trace` | Start TempleDB and the HolyC live monitor on localhost. |
+| `node watch-templedb.cjs` | Watch the Linux database file for inserts, updates and deletes in another terminal. |
+
+### Call HolyC from JavaScript
+
+```js
+const { run, createSession } = require("./holyc.cjs");
+console.log(run("6*7;"));  // 42n
+
+const evaluate = createSession();
+evaluate("I64 Square(I64 n){return n*n;}");
+console.log(evaluate("Square(12);"));  // 144n
+```
+
+Each `run` call starts a fresh guest. A session keeps its definitions between commands. Use trusted input. The [runner guide](docs/holyc.md) explains the single-line limit, 64-bit results and benchmark timings.
+
+### Edit a file in TempleOS and Linux
+
+Start `node prompt.cjs --mount`. At the initial `T:/Home>` prompt, enter `Ed("Linux/notes.TXT");`. Type a line and press Esc to save. Wait for the save message, edit `~/TempleOS/notes.TXT` in Linux, then run `Type("Linux/notes.TXT");` inside TempleOS.
+
+The interactive prompt checks the shared directory before each command. Deleting a shared file on Linux removes the corresponding guest copy. Deleting a guest file leaves the Linux original intact. Use Ctrl+C to quit. The [prompt guide](docs/prompt.md) covers Ed, F7, Shift+F7, filename limits and conflicting edits.
+
+### Watch TempleDB handle a request
+
+1. Start `node server.cjs --trace` and open the [library](http://127.0.0.1:3210/) and [HolyC live](http://127.0.0.1:3210/live).
+2. Search for **Maze** in the library. The matching catalog entry points to the original TempleOS Maze demo on the bundled disk. The terminal example above has its own generator and solver.
+3. Rename the entry to **Maze 2**. In the monitor, select the **UPDATE** request to inspect the HolyC trace and save acknowledgment.
+
+[TempleDB.HC](TempleDB.HC) searches and edits the table and requests synchronization. Node serves the local web app, validates data and performs Linux file I/O for `~/TempleOS/TempleDB.TXT`. Keep the server on localhost. It has no authentication.
+
+The [TempleDB guide](docs/templedb.md) describes the API, backups, sync behavior and the optional static site. Run `node build-pages.cjs dist` to build that site. It stores each visitor's data in their own browser.
+
+## Verify the checkout
+
+```sh
+node --test test/*.test.cjs
+```
+
+The tests use temporary directories for file operations. Optional end-to-end checks include `python3 test/prompt.py` with Pexpect, plus `python3 test/sync-ui.py` and `python3 test/pages.py` with Python Playwright and Chromium.
+
+## Credits and runtime
+
+Terry A. Davis created TempleOS and HolyC. The included [runtime](runtime.wasm) packages the kernel and disk from [neonprecinct/TemplsOSWASM at e5f3a8f](https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13). To reproduce it, check out that revision and run `node build.cjs /path/to/TemplsOSWASM`. The [font directory](public/fonts/) includes the licenses for Inter, Jersey 10 and IBM Plex Mono.

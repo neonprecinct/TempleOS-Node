@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+*.bundle
+.DS_Store
+.env
+.env.*
+# Keep the local shared folder and guest files out of version control.
+TempleOS/
+TempleDB.TXT
+*.TXT.bak
+Trace.TXT
+Request.TXT
+Results.TXT
+.write-*

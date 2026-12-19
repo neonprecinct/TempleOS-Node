@@ -21,6 +21,14 @@ def check_widths(page):
         assert page.evaluate("document.querySelector('.head').scrollWidth <= document.querySelector('.head').clientWidth + 1"), (page.url, width)
 
 
+def check_request(row):
+    for key in (".badge", ".description"):
+        expect(row.locator(key)).to_have_css("color", "rgb(0, 0, 170)")
+        expect(row.locator(key)).to_have_css("background-color", "rgb(255, 255, 85)")
+    for key in ("span:first-child", ".syncstate", "span:last-child"):
+        expect(row.locator(key)).not_to_have_css("background-color", "rgb(255, 255, 85)")
+
+
 def exercise(browser, url):
     context = browser.new_context()
     errors = []
@@ -49,6 +57,8 @@ def exercise(browser, url):
     expect(monitor.locator("#raw")).to_contain_text("ids=000001")
     expect(monitor.locator("#ack")).to_have_text("Trace verified")
     expect(monitor.locator("#matches")).to_have_text("Maze")
+    check_request(monitor.locator('.event[aria-pressed="true"]'))
+    check_request(monitor.locator('.event[aria-pressed="false"]').first)
     expect(monitor.locator("#code")).to_contain_text('FileWrite("T:/Home/Linux/Trace.TXT"')
     for key in ("#code", "#scan", "#affected", "#matches", ".raw", "#raw"):
         expect(monitor.locator(key)).to_have_css("color", "rgb(0, 0, 170)")
@@ -80,6 +90,7 @@ def exercise(browser, url):
     expect(monitor.locator("#latest")).to_contain_text("Maze → Maze 2")
     monitor.locator(".event").filter(has_text="UPDATE").first.click()
     expect(monitor.locator("#ack")).to_have_text("Saved in browser")
+    check_request(monitor.locator('.event[aria-pressed="true"]'))
     expect(monitor.locator("#raw")).to_contain_text("op=2 scanned=18 return=1")
     expect(monitor.locator("#code")).to_contain_text('FileWrite("T:/Home/Linux/TempleDB.TXT"')
     monitor.locator("#sync").click()

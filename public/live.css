@@ -25,7 +25,7 @@ h1{font:58px/.92 Pixel,monospace;text-shadow:none}
 .details{padding:20px 22px 18px;background:white;border:1px solid #c7d4e9}
 .summary,#op,.outhead,.raw,.event{font:13px Mono,monospace}
 #op,.badge{font-weight:600;color:#174bb6;background:#e9f0ff;padding:4px 9px;border-radius:4px;letter-spacing:.7px}
-#op[data-write],.badge[data-write]{color:#743913;background:#ffedb9}
+#op[data-write]{color:#743913;background:#ffedb9}
 #time,.outhead span,.raw span{color:#53637f}
 .request{margin:11px 0;font-size:24px;font-weight:700;letter-spacing:-.6px;overflow-wrap:anywhere;max-height:76px;overflow:auto}
 .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;border-block:1px solid #dbe3f3;padding:11px 0 14px;color:var(--muted);font-size:13px}
@@ -72,9 +72,10 @@ h1{font:58px/.92 Pixel,monospace;text-shadow:none}
 .key{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}
 .key span,.key small{font:600 13px Mono,monospace;padding:5px 10px;border-radius:4px}
 .key small{background:#e3ebfa;color:#263e67}
-.key span,.program,#code,#code span,.raw,.raw span,.raw code,.metrics .guest,.output,.output span,#matches,#source{
+.key span,.program,#code,#code span,.raw,.raw span,.raw code,.metrics .guest,.event .guest,.output,.output span,#matches,#source{
   color:var(--tos-blue);background:var(--tos-yellow)
 }
+.event .guest{justify-self:start;max-width:100%;padding:4px 7px;border-radius:4px}
 .columns .program{background:var(--tos-yellow);border-color:var(--tos-blue);color:var(--tos-blue)}
 .program .bar,.program .base{background:var(--tos-blue);color:var(--tos-yellow)}
 .program .base button,.program .base button:hover{color:var(--tos-yellow)}

@@ -45,6 +45,11 @@ try:
   expect(live.locator('#latest')).to_contain_text("Saved to Linux")
   live.locator('.event').filter(has_text='UPDATE').first.click()
   expect(live.locator('#message')).to_contain_text('ACK 4')
+  for op in ("SYNC","SELECT","UPDATE"):
+   row=live.locator('.event').filter(has_text=op).first
+   for key in ('.badge','.description','.syncstate'):
+    expect(row.locator(key)).to_have_css("color","rgb(0, 0, 170)")
+    expect(row.locator(key)).to_have_css("background-color","rgb(255, 255, 85)")
   expect(live.locator('#code')).to_contain_text('FileWrite("L:/TempleDB.TXT"')
   live.evaluate('window.scrollTo(0,0)')
   shot('write')
@@ -61,6 +66,7 @@ try:
   assert result.status==503,result.status
   expect(live.locator('#ack')).to_contain_text('Sync failed')
   expect(live.locator('#message')).to_contain_text('No acknowledgment')
+  expect(live.locator('.event[data-failed] .badge').first).to_have_css("color","rgb(148, 35, 50)")
   assert 'Maze 2\t' in file.read_text()
   live.evaluate('window.scrollTo(0,0)')
   shot("failed")

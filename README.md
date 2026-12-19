@@ -12,6 +12,8 @@ node maze.cjs 42
 
 [**Maze**](maze.cjs) uses HolyC to carve a 300-room maze, search it breadth-first and trace the shortest route. Node draws the search and solution in the terminal. With seed 42 the route from **S** to **E** takes **128 steps**. Run `node maze.cjs` for a fresh maze or `node maze.cjs 42 --plain` for a printable map.
 
+![A yellow trail marks the 128-step solution through the 300-room terminal maze for seed 42.](docs/screenshots/maze.png)
+
 ## Try the other programs
 
 | Command | What to expect |
@@ -42,13 +44,21 @@ Each `run` call starts a fresh guest. A session keeps its definitions between co
 
 Start `node prompt.cjs --mount`. At the initial `T:/Home>` prompt, enter `Ed("Linux/notes.TXT");`. Type a line and press Esc to save. Wait for the save message, edit `~/TempleOS/notes.TXT` in Linux, then run `Type("Linux/notes.TXT");` inside TempleOS.
 
+![The TempleOS prompt evaluates Square(12) as 144, lists the shared directory and reads “Hello from Linux!” from notes.TXT.](docs/screenshots/prompt.png)
+
 The interactive prompt checks the shared directory before each command. Deleting a shared file on Linux removes the corresponding guest copy. Deleting a guest file leaves the Linux original intact. Use Ctrl+C to quit. The [prompt guide](docs/prompt.md) covers Ed, F7, Shift+F7, filename limits and conflicting edits.
 
 ### Watch TempleDB handle a request
 
-1. Start `node server.cjs --trace` and open the [library](http://127.0.0.1:3210/) and [HolyC live](http://127.0.0.1:3210/live).
-2. Search for **Maze** in the library. The matching catalog entry points to the original TempleOS Maze demo on the bundled disk. The terminal example above has its own generator and solver.
-3. Rename the entry to **Maze 2**. In the monitor, select the **UPDATE** request to inspect the HolyC trace and save acknowledgment.
+Start `node server.cjs --trace` and open the [library](http://127.0.0.1:3210/) and [HolyC live](http://127.0.0.1:3210/live).
+
+![TempleDB’s library shows 18 sample entries, with Maze, Psalmody and Castle Frankenstein in the first row.](docs/screenshots/templedb.png)
+
+Search for **Maze** in the library. The matching catalog entry points to the original TempleOS Maze demo on the bundled disk. The terminal example above has its own generator and solver.
+
+Rename the entry to **Maze 2**. In the monitor, select the **UPDATE** request to inspect the HolyC trace and save acknowledgment.
+
+![HolyC Live shows the Maze to Maze 2 update. HolyC scanned 18 rows, changed one and received ACK 4 confirming the Linux save.](docs/screenshots/holyc-live.png)
 
 [TempleDB.HC](TempleDB.HC) searches and edits the table and requests synchronization. Node serves the local web app, validates data and performs Linux file I/O for `~/TempleOS/TempleDB.TXT`. Keep the server on localhost. It has no authentication.
 

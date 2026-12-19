@@ -56,7 +56,9 @@ including nested runtime work. These two times overlap. Startup is excluded.
 Each prompt submission may generate a new module. JavaScript functions
 run in the same Node process and can be optimized between trials.
 
-This is one workload. All sums fit exactly in Number, signed 64-bit
+![A terminal runs two HolyC examples, returning 42 and 3750, then compares the four timing measurements on Node.js 24.22.3.](screenshots/runner.png)
+
+Times vary by machine and Node.js version. This is one workload. All sums fit exactly in Number, signed 64-bit
 HolyC integers and BigInt. BigInt can represent larger integers than I64.
 For repeated commands in your own code, use
 `const evaluate = require("./holyc.cjs").createSession();` and call

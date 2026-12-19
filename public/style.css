@@ -192,3 +192,23 @@ td button{color:var(--blue);text-align:left;overflow-wrap:anywhere}
 
 #database .tools a.btn{font-weight:600;display:inline-flex;align-items:center}
 #database .tools a.btn:hover{color:var(--blue);border-color:var(--blue)}
+
+/* Keep all four destinations accessible on smaller screens. */
+@media(min-width:731px) and (max-width:1120px){
+  nav{gap:14px;margin-left:0}
+  header .head{gap:15px}
+  header .connection{font-size:0;gap:0}
+}
+@media(min-width:731px) and (max-width:840px){
+  nav i{display:none}
+}
+@media(max-width:520px){
+  header nav{gap:6px;justify-content:space-between}
+  header nav a{font-size:13px}
+  header nav i{display:none}
+}
+@media(max-width:360px){
+  header .logo{font-size:27px}
+  header .new{font-size:12px;padding:6px 8px}
+  header nav a{font-size:12px}
+}

@@ -9,6 +9,26 @@ V5.03. Pick one based on where you want the database to live.
 | Local server | One Node.js process on Linux | `~/TempleOS/TempleDB.TXT` |
 | Static site | A Web Worker in the visitor's tab | IndexedDB in that browser profile, keyed by site and directory |
 
+## Follow a browser query
+
+On the [project page](https://neonprecinct.github.io/TempleOS-Node/),
+try the Maze search and choose **Inspect trace**. The link selects that
+request even if another search has finished since. **Follow latest**
+returns to live updates. Open the [library](https://neonprecinct.github.io/TempleOS-Node/database/)
+and the [monitor](https://neonprecinct.github.io/TempleOS-Node/database/live.html)
+in the same browser profile. Rename Maze to Maze 2 and select the UPDATE
+in **Recent requests**. Blue text on yellow marks the HolyC source,
+guest counts, output and trace. Timing and storage status come from the host.
+
+For each request the worker puts a new ticket in `WebTicket.TXT`.
+HolyC reads `Request.TXT` and writes `Trace.TXT` on the RedSea disk.
+The worker checks the ticket, row count, result IDs and byte count against
+the output. IndexedDB commits the event and any changed table together.
+Only then does the monitor show the save. It reads the last 12 successful
+requests every 600 ms while visible, including search terms, titles and
+request excerpts. **Clear history** removes those traces and preserves the
+catalog. **Database → Query log** shows operations in the library tab.
+
 ## Watch HolyC synchronize the database
 
 From the repository root, start the local server with tracing enabled.
@@ -135,12 +155,15 @@ there. The guest request, engine and result files stay in memory.
 
 ## Host on GitHub Pages
 
-Build the static version from the repository root. Only publish the
-contents of the output directory, including `.nojekyll`. Assets use
-relative URLs so the site can run under a repository path.
+Build the landing page, examples, browser library and live monitor from
+the repository root. For the standalone library and monitor, substitute
+`node build-pages.cjs dist`. The full site puts the library at `database/`
+and the monitor at `database/live.html`. Publish the contents of the output
+directory, including `.nojekyll`, at the root of the `gh-pages` branch.
+Assets use relative URLs so the site works under a repository path.
 
 ```sh
-node build-pages.cjs dist
+node build-site.cjs dist
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
@@ -157,9 +180,7 @@ same site and path share the IndexedDB snapshot. Refresh to see another
 tab's edits. Different profiles or devices have separate data. Clearing
 site data, ending a private session, storage eviction, or changing site
 address can lose access to edits. Export important records. The sample
-catalog is public. Edits do not change the repository. A shared database
-across visitors would require a hosted API with authentication. Keep the
-included local server on loopback.
+catalog is public. Edits do not change the repository. Keep the included local server on loopback.
 
 ## How the harness works
 
@@ -228,9 +249,8 @@ encoded substrings in title, path and description. Title length is 80,
 path 145 and description 1,200 UTF-16 units. The limit is 300 records
 or 256 KiB, whichever comes first.
 
-Use this for small personal datasets. There is one table, a full scan per
-query and a whole-file rewrite on changes. There is no SQL, access control
-or multi-user transaction system. Linux writes use a temporary file and
+Each query scans one table. Edits rewrite the file. The local server has
+no authentication. Linux writes use a temporary file and
 rename with a version check. Avoid simultaneous external writers. Back up
 the Linux file before editing it. CSV is for export, not a restorable
 disk snapshot. Keep private or sensitive data out of a public site.
@@ -246,7 +266,9 @@ that call removed the host refuses the edit and the Linux copy stays
 unchanged. Additional checks cover write errors, conflicts, stale traces
 and recovery. The optional browser checks use Python Playwright and
 Chromium. Run `python3 test/sync-ui.py` for the Node monitor and
-`python3 test/pages.py` for the standalone browser build.
+`python3 test/pages.py` for the standalone browser build. Run
+`python3 test/site.py` to verify the complete site under a repository
+subpath, including cross-tab updates, trace selection and history clearing.
 
 TempleOS V5.03 and HolyC are the work of Terry A. Davis. The Wasm port is
 [neonprecinct/TemplsOSWASM at e5f3a8f](https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13).

@@ -1,7 +1,7 @@
 "use strict";
 // Static build only. Each tab boots one headless TempleOS Wasm guest.
-// Its only durable data is a single RedSea file saved as IndexedDB bytes.
-importScripts("./store.js");
+// Store the RedSea table and the last twelve checked traces in IndexedDB.
+importScripts("./store.js","./trace.js","./activity.js");
 
 async function asset(name){
   const res=await fetch(new URL(name,self.location.href));
@@ -80,14 +80,6 @@ async function guest(){
   };
 }
 
-function openSnapshot(){
-  return new Promise((resolve,reject)=>{
-    const req=indexedDB.open("TempleDB:v1:"+new URL(".",self.location.href).pathname,1);
-    req.onupgradeneeded=()=>req.result.createObjectStore("disk");
-    req.onerror=()=>reject(Error("IndexedDB is unavailable. Check browser storage permissions."));
-    req.onsuccess=()=>resolve(req.result);
-  });
-}
 const versions=new WeakMap();
 function version(bytes){
   if(!versions.has(bytes))versions.set(bytes,crypto.randomUUID());
@@ -107,7 +99,7 @@ function route(db,{url,options={}}){
   if(m&&op)return db.change(op,Number(m[1]||0),options.body?JSON.parse(options.body):null,options.headers["If-Match"]);
   throw Error("Unknown operation");
 }
-let runtime,db,current,dirty;
+let runtime,db,current,dirty,recorded;
 // IndexedDB serializes transactions, including between tabs. Only acknowledge
 // a web edit after the browser commits the new bytes from the guest.
 function transact({disk,vm,catalog,engine},request){
@@ -115,18 +107,26 @@ function transact({disk,vm,catalog,engine},request){
     const tx=disk.transaction("disk","readwrite");
     const store=tx.objectStore("disk");
     let answer,problem;
-    tx.oncomplete=()=>resolve(answer);
+    // A failed transaction must publish neither the edit nor a success trace.
+    tx.oncomplete=()=>{resolve(answer);};
     tx.onabort=()=>{db=null;reject(problem||tx.error||Error("Could not save browser data."));};
+    const history=store.get(TempleActivity.key);
     store.get("TempleDB.TXT").onsuccess=event=>{
       current=event.target.result;
-      dirty=false;
+      dirty=false;recorded=null;
       try{
         if(!db)db=TempleStore.createStore({
           vm,catalog,engine,version,
+          trace:TempleTrace.liveTrace(engine,event=>{ recorded=event; }),
           folder:{hostRead:()=>current,save:(_,data)=>{dirty=true;current=data;},close(){}}
         });
         answer=route(db,request);
         if(dirty)store.put(current,"TempleDB.TXT");
+        if(recorded){
+          // The initial SELECT can also seed the catalog. Only edits are user saves.
+          recorded.sync={state:dirty && recorded.op!=="SELECT"?"stored":"checked",bytes:current.length};
+          store.put([recorded,...(history.result||[])].slice(0,12),TempleActivity.key);
+        }
       }catch(e){
         problem=e;
         tx.abort();
@@ -135,7 +135,7 @@ function transact({disk,vm,catalog,engine},request){
   });
 }
 async function boot(){
-  const [disk,vm,catalog,engine]=await Promise.all([openSnapshot(),guest(),asset("catalog.json"),asset("TempleDB.HC")]);
+  const [disk,vm,catalog,engine]=await Promise.all([TempleActivity.open(),guest(),asset("catalog.json"),asset("TempleDB.HC")]);
   return {disk,vm,engine,catalog:JSON.parse(new TextDecoder().decode(catalog))};
 }
 self.onmessage=async event=>{

@@ -12,6 +12,7 @@
     "db": "node server.cjs --trace",
     "watch": "node watch-templedb.cjs",
     "build:pages": "node build-pages.cjs dist",
+    "build:site": "node build-site.cjs dist",
     "test": "node --test test/*.test.cjs"
   }
 }

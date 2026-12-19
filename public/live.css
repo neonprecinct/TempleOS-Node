@@ -66,3 +66,30 @@ h1{font:58px/.92 Pixel,monospace;text-shadow:none}
 .details{padding:16px 19px}.request{margin:8px 0}.output{padding:12px 0}
 .metrics{padding:8px 0 10px}.raw,.wire{padding:9px 13px}
 @media(max-width:650px){.func{display:none}.syncbar{gap:10px;padding:12px}.activity{font-size:13px}#direction{font-size:11px}#sync{padding:8px 11px}.details{padding:13px}.request{max-height:110px}}
+
+/* TempleOS palette. Guest source and output use BLUE on YELLOW. */
+:root{--tos-blue:#0000aa;--tos-yellow:#ffff55}
+.key{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}
+.key span,.key small{font:600 13px Mono,monospace;padding:5px 10px;border-radius:4px}
+.key small{background:#e3ebfa;color:#263e67}
+.key span,.program,#code,#code span,.raw,.raw span,.raw code,.metrics .guest,.output,.output span,#matches,#source{
+  color:var(--tos-blue);background:var(--tos-yellow)
+}
+.columns .program{background:var(--tos-yellow);border-color:var(--tos-blue);color:var(--tos-blue)}
+.program .bar,.program .base{background:var(--tos-blue);color:var(--tos-yellow)}
+.program .base button,.program .base button:hover{color:var(--tos-yellow)}
+.program .bar strong,.program .bar span,.program .base span,.func.guest-label{color:var(--tos-blue);background:var(--tos-yellow);border-radius:3px;padding:2px 5px}
+.func.guest-label{border:0}
+#code{line-height:1.65}
+#code .line span{background:transparent}
+#code .hit{border-color:var(--tos-blue);font-weight:600;background:#ffed38}
+@media(min-width:641px){#code .hit .ln:before{content:"›";position:absolute;margin-left:-9px}}
+@media(max-width:640px){#code .line{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;padding-right:9px}.program .bar,.program .base{gap:6px;flex-wrap:wrap}}
+#code .ln{opacity:.8}
+.metrics .guest{width:max-content;padding:0 6px;border-radius:3px}
+.output{margin:10px 0;padding:10px 14px;border-radius:6px}
+.raw code{overflow-wrap:anywhere}
+#latest{overflow-wrap:anywhere}
+#code ::selection,#source::selection,.raw ::selection{background:var(--tos-blue);color:var(--tos-yellow)}
+#all #source{background:var(--tos-yellow);color:var(--tos-blue);white-space:pre}
+@media(max-width:640px){.key{gap:7px}.key span,.key small{font-size:11px;padding:4px 6px}}

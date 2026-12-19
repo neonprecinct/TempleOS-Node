@@ -68,7 +68,8 @@ function seed(empty,catalog) {
 function createStore({folder,vm,catalog,engine,version,trace,empty=false}) {
   // CommonJS callers always use the guest file device and a checked trace.
   // The standalone browser worker has no Linux device.
-  if (typeof module!=="undefined" && module.exports)
+  const node=typeof module!=="undefined" && !!module.exports;
+  if (node)
     trace??=require("./trace.cjs").liveTrace(engine);
   const sources = new Set(catalog.map(row => row[3]));
   let baseline, total, broken=false;
@@ -83,13 +84,13 @@ function createStore({folder,vm,catalog,engine,version,trace,empty=false}) {
   // is through the virtual file services called by DbSync in TempleDB.HC.
   function reload() {
     if (broken) throw new DbError(503,"Restart the server to reopen the database.");
-    if(trace)return;
+    if(device)return;
     const current=folder.hostRead(DB);
-    requireValue(current,"The Linux database file is missing. Restore it before continuing.",409);
+    requireValue(current,"The browser database is missing. Reload the page to continue.",409);
     if (!same(current,baseline)) load(current);
   }
   function diskError(status,message) { return new DbError(status,message); }
-  const device=trace && require("./sync.cjs").linuxSync({
+  const device=node && require("./sync.cjs").linuxSync({
     vm,folder,trace,unpack,version,same,diskError,
     seed:()=>seed(empty,catalog)
   });
@@ -103,6 +104,7 @@ function createStore({folder,vm,catalog,engine,version,trace,empty=false}) {
       return outcome;
     }
     const start=performance.now();
+    const ticket=trace?.begin(vm);
     vm.put("Request.TXT",req);
     let result;
     try {result=vm.evaluate('#include "Linux/Engine.HC";');}
@@ -111,7 +113,8 @@ function createStore({folder,vm,catalog,engine,version,trace,empty=false}) {
     if (result===-3) throw new DbError(404,"This entry no longer exists.");
     if (result===-4) throw new DbError(409,"The database is full. Shorten or remove an entry.");
     requireValue(Number.isSafeInteger(result) && result>=0,"HolyC reported a disk error.",500);
-    return {result,ms};
+    const proof=trace?.check({vm,ticket,op,total,result,ms,req});
+    return {result,ms,proof};
   }
   function record(op,ms,count,detail) {
     log.unshift({op,ms,count,detail,time:new Date().toISOString()});
@@ -128,7 +131,8 @@ function createStore({folder,vm,catalog,engine,version,trace,empty=false}) {
     requireValue(rows.length===result,"Incomplete result from HolyC.",500);
     record("SELECT",ms,result,[id?"#"+id:"",category?types[category]:"",saved?"Saved":"",q.trim()].filter(Boolean).join(" · ")||"All entries");
     trace?.publish(proof,log[0],rows.slice(0,6).map(e=>e.title));
-    return {rows,total,ms,version:version(baseline),bytes:baseline.length,sync:proof?.sync};
+    return {rows,total,ms,version:version(baseline),bytes:baseline.length,sync:proof?.sync,
+      ...(!device && proof ? {ticket:proof.ticket,scanned:proof.scanned} : {})};
   }
   function change(action,id,entry,expected) {
     const op=["","INSERT","UPDATE","DELETE"].indexOf(action);
@@ -145,7 +149,7 @@ function createStore({folder,vm,catalog,engine,version,trace,empty=false}) {
       const after=trace && next.find(e=>e.id===result)?.title;
       requireValue(count===total+(op===1?1:op===3?-1:0) && (op===1?result===+ascii(baseline.subarray(5,11)):result===id),
         "Unexpected response from HolyC.",500);
-      if (!device && folder.save(DB,updated,baseline)==="conflict") throw new DbError(409,"Linux changed the file during this edit. Refresh to try again.");
+      if (!device && folder.save(DB,updated,baseline)==="conflict") throw new DbError(409,"The file changed during this edit. Refresh to try again.");
       baseline=updated;
       total=count;
       record(action,ms,1,"#"+result);

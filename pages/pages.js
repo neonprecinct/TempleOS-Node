@@ -1,10 +1,11 @@
 "use strict";
 (() => {
+  const workerURL=new URL("./worker.js",document.currentScript.src);
   let worker,n=0;
   const pending=new Map();
   window.pagesRequest=(url,options)=>new Promise((resolve,reject)=>{
     if(!worker){
-      worker=new Worker("./worker.js");
+      worker=new Worker(workerURL);
       worker.onmessage=({data})=>{
         const p=pending.get(data.id);
         if(!p)return;

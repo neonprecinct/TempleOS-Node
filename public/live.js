@@ -5,7 +5,22 @@ function el(tag,cls,text){
   node.className=cls;node.textContent=text;
   return node;
 }
+const web=typeof TempleActivity!=="undefined";
 let events=[],source="",pinned=null,epoch=0;
+let requested=web?location.hash.slice(1):"";
+if(!web)$("device").classList.add("guest-label");
+if(web){
+  $("intro").textContent="Follow searches and edits from this browser’s TempleDB tabs.";
+  $("sender").textContent="Sent by worker";
+  $("hostKey").textContent="Browser and IndexedDB";
+  $("device").textContent="IndexedDB";
+  $("latest").textContent="Waiting for a request";
+  $("direction").textContent="This browser · Last 12 requests";
+  $("sync").textContent="Clear history";
+  $("sync").title="Clear recent traces in this browser. Library entries stay unchanged.";
+  $("sync").disabled=true;
+  $("note").textContent="This browser keeps the last 12 successful requests, including search terms, titles and request excerpts. Clear history removes those traces without changing library entries. Timings cover guest execution and file transfer. The highlighted lines are excerpts from the loaded program.";
+}
 const localTime=e=>new Date(e.time).toTimeString().slice(0,8)+e.time.slice(19,23);
 function code(e){
   const lines=source.split("\n"),box=$("code");
@@ -35,7 +50,7 @@ function code(e){
     if(e.sync.state==="created" || (e.failed && e.scanned!=null))excerpt('if (old && FileWrite("L:/',2,"FileWrite",4);
     return;
   }
-  excerpt("sync=DbSync(0",1,"DbSync",4);
+  if(!web)excerpt("sync=DbSync(0",1,"DbSync",4);
   excerpt("db=FileRead",1);
   excerpt("while (p<db+size)",5,"scanned++");
   if(e.op==="SELECT"){
@@ -47,14 +62,25 @@ function code(e){
     if(e.op==="INSERT")excerpt("key=next_id;",5,"MemCpy(out,db",4);
     if(e.op==="DELETE")excerpt("} else if (op==1",6,"DbId",4);
     excerpt('if (FileWrite("T:/Home/Linux/TempleDB',2,"FileWrite");
-    excerpt("if (DbSync(1",1,"DbSync",4);
-    excerpt('if (old && FileWrite("L:/',2,"FileWrite",4);
+    if(!web){
+      excerpt("if (DbSync(1",1,"DbSync",4);
+      excerpt('if (old && FileWrite("L:/',2,"FileWrite",4);
+    }
   }
+  if(web)excerpt('FileWrite("T:/Home/Linux/Trace.TXT"',1,"FileWrite",8);
 }
-const states={current:"Up to date",imported:"Imported from Linux",saved:"Saved to Linux",created:"Created on Linux",failed:"Sync failed",unconfirmed:"Save unconfirmed"};
+const states={stored:"Saved in browser",checked:"Trace verified",current:"Up to date",imported:"Imported from Linux",saved:"Saved to Linux",created:"Created on Linux",failed:"Sync failed",unconfirmed:"Save unconfirmed"};
 const routes={current:"L: and T: match",imported:"Linux → TempleOS",saved:"TempleOS → Linux",created:"TempleOS → Linux"};
 function syncInfo(e){
   const s=e.sync;
+  if(web){
+    $("ack").textContent=states[s.state];
+    $("message").textContent="Table · "+s.bytes.toLocaleString()+" bytes";
+    const last=events.find(item=>item.sync.state==="stored");
+    $("latest").textContent=last?"Last save · "+desc(last):"Browser storage · "+s.bytes.toLocaleString()+" bytes";
+    $("direction").textContent=(last?localTime(last)+" · ":"")+"TempleDB.TXT · This browser";
+    return;
+  }
   $("ack").textContent="DbSync() · "+states[s.state];
   $("message").textContent=s.ack?"ACK "+s.ack+" · "+s.bytes.toLocaleString()+" bytes":"No acknowledgment";
   $("receipt").toggleAttribute("data-failed",!!e.failed);
@@ -72,7 +98,18 @@ function desc(e){
   return "#"+e.result+"  "+(old&&next&&old!==next?old+" → "+next:(old||next||""));
 }
 function render(){
-  const e=pinned||events[0];if(!e)return;
+  const e=pinned||events[0];
+  if(web){
+    $("sync").disabled=!events.length;
+    $("empty").hidden=!!e;
+    if(!e){
+      $("tracebox").hidden=true;
+      $("latest").textContent="No recent requests";
+      $("direction").textContent="This browser · Last 12 requests";
+      $("rows").replaceChildren();
+    }
+  }
+  if(!e)return;
   $("tracebox").hidden=false;
   syncInfo(e);
   $("op").textContent=e.op;
@@ -101,30 +138,52 @@ function render(){
     b.append(el("span","",localTime(item)),badge,el("span","",desc(item)),
       el("span","syncstate",states[item.sync.state]),el("span","",item.ms+" ms"));
     b.setAttribute("aria-pressed",String(item.ticket===e.ticket));
-    b.onclick=()=>{pinned=item;render();$("tracebox").scrollIntoView({block:"center"})};
+    b.onclick=()=>{pinned=item;if(web)history.replaceState(null,"","#"+item.ticket);render();$("tracebox").scrollIntoView({block:"center"})};
     return b;
   }));
 }
 function failure(message){
   $("err").hidden=!message;$("err").textContent=message||"";
 }
+async function browserEvents(){
+  if(!source){
+    const response=await fetch("./TempleDB.HC");
+    if(!response.ok)throw Error("Could not load TempleDB.HC.");
+    source=await response.text();
+  }
+  const recent=await TempleActivity.history();
+  if(!requested && recent[0]?.ticket===events[0]?.ticket && (recent.length || !$("empty").hidden))
+    return {unchanged:true};
+  return {recent,source};
+}
 async function poll(){
   const my=++epoch;
   try{
-    const res=await fetch("/api/live?since="+(events[0]?.ticket||""));
-    if(!res.ok)throw Error("The server does not have live tracing.");
-    const data=await res.json();
+    let data;
+    if(web)data=await browserEvents();
+    else{
+      const res=await fetch("/api/live?since="+(events[0]?.ticket||""));
+      if(!res.ok)throw Error("The server does not have live tracing.");
+      data=await res.json();
+    }
     if(my!==epoch)return;
     if($("conn").classList.contains("off"))failure("");
     $("conn").className="connection ok";$("conn").textContent="Live";
     if(!data.unchanged){
       if(source && source!==data.source)pinned=null;
-      source=data.source;events=data.recent;render();
+      source=data.source;events=data.recent;
+      if(requested){
+        pinned=events.find(e=>e.ticket===requested)||null;
+        if(!pinned && events.length)failure("This trace has expired. Showing the latest request.");
+        requested="";
+      }
+      if(!events.length)pinned=null;
+      render();
     }
   }catch(e){
     if(my!==epoch)return;
     $("conn").className="connection off";$("conn").textContent="Offline";
-    failure("Waiting for the TempleDB server. "+e.message);
+    failure(web?e.message:"Waiting for the TempleDB server. "+e.message);
   }
 }
 async function run(){
@@ -132,28 +191,45 @@ async function run(){
   button.disabled=true;
   pinned=null;
   try{
-    const res=await fetch("/api/entries?q="+encodeURIComponent($("term").value));
-    const data=await res.json();
-    if(!res.ok)throw Error(data.error||"Search failed");
+    const query="entries?q="+encodeURIComponent($("term").value);
+    if(web){
+      button.textContent="Running…";
+      await window.pagesRequest(query);
+      history.replaceState(null,"",location.pathname);
+    }else{
+      const res=await fetch("/api/"+query);
+      const data=await res.json();
+      if(!res.ok)throw Error(data.error||"Search failed");
+    }
     failure("");await poll();render();
-  }catch(e){failure(e.message)}finally{button.disabled=false}
+  }catch(e){failure(e.message)}finally{button.disabled=false;button.textContent="Run query"}
 }
 $("sync").onclick=async()=>{
   $("sync").disabled=true;
   pinned=null;
   try{
+    if(web){
+      await TempleActivity.history(true);
+      history.replaceState(null,"",location.pathname);
+      failure("");return;
+    }
     const res=await fetch("/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
     const data=await res.json();
     if(!res.ok)throw Error(data.error||"Sync failed.");
     failure("");
   }catch(error){failure(error.message)}
-  finally{await poll();render();$("sync").disabled=false}
+  finally{await poll();render();$("sync").disabled=web && !events.length}
 };
 $("run").onsubmit=e=>{e.preventDefault();run()};
-$("follow").onclick=()=>{pinned=null;render()};
+$("follow").onclick=()=>{
+  pinned=null;
+  if(web)history.replaceState(null,"",location.pathname);
+  render();
+};
 $("full").onclick=()=>{$("source").textContent=source;$("all").showModal()};
 (async()=>{
   await poll();
-  if(!events.length)await run();
+  if(!events.length && !web)await run();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
   for(;;){await new Promise(r=>setTimeout(r,600));if(!document.hidden)await poll()}
 })();

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f43">
+  <title>TempleOS for Node.js · TempleDB</title>
+  <meta name="description" content="Run Terry Davis’s HolyC on Node.js. Try TempleDB in your browser and watch TempleOS search, edit and save the library.">
+  <link rel="icon" href="./database/favicon.svg">
+  <link rel="stylesheet" href="./database/style.css">
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./database/art.js"></script>
+  <script defer src="./database/pages.js"></script>
+  <script defer src="./site.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <a href="./" class="logo"><img src="./database/favicon.svg" alt="">TempleOS-Node</a>
+    <nav aria-label="Main">
+      <a href="./" aria-current="page">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#local">Run locally</a>
+    </nav>
+    <a class="repo" href="https://github.com/neonprecinct/TempleOS-Node">GitHub
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <canvas id="panorama" aria-hidden="true"></canvas>
+    <div class="wrap lead">
+      <h1>TempleOS for Node.js</h1>
+      <p>TempleOS takes the place of a separate database engine. Try TempleDB in your browser or run it on Node.js. HolyC handles every search and edit.</p>
+      <div class="links">
+        <a href="./database/" class="new">Open TempleDB
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a href="./database/live.html" class="btn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h6l3-9 4 18 3-9h6"/></svg>Live monitor
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap split" id="how">
+    <div>
+      <h2>How TempleDB works</h2>
+      <ol class="steps">
+        <li data-icon="10"><div><h3>Boot TempleOS</h3>
+          <p>A background worker loads TempleOS and its RedSea disk through WebAssembly. The page sends your search to <code>Request.TXT</code>.</p></div></li>
+        <li data-icon="11"><div><h3>Run the query in HolyC</h3>
+          <p><a href="https://github.com/neonprecinct/TempleOS-Node/blob/main/TempleDB.HC">TempleDB.HC</a> scans <code>TempleDB.TXT</code>, writes the matches to <code>Results.TXT</code> and records the row IDs in <code>Trace.TXT</code>.</p></div></li>
+        <li data-icon="8"><div><h3>Save changes in this browser</h3>
+          <p>Rename Maze in the library. HolyC rewrites the table and the worker saves it in IndexedDB. Open the monitor and select <b>UPDATE</b> to see the change.</p></div></li>
+      </ol>
+    </div>
+    <section class="demo" aria-label="Live TempleDB search">
+      <div class="demo-title"><h3>Try a query</h3><span id="status" class="connection" role="status">Starting TempleOS</span></div>
+      <div class="sample">
+        <form id="lookup" role="search">
+          <input id="term" type="search" aria-label="Search TempleDB" value="Maze" maxlength="100" autocomplete="off" placeholder="Search all entries">
+          <button class="primary">Run query</button>
+        </form>
+        <div id="result" aria-live="polite">Loading the TempleOS disk…</div>
+        <div class="stats">
+          <span id="count">TempleDB.TXT</span>
+          <a id="trace" target="_blank" rel="noopener" href="./database/live.html" hidden>Inspect trace</a>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section id="local">
+    <div class="wrap split">
+      <div>
+        <h2>Run locally</h2>
+        <p>Use Node.js 22.23.4 or newer. The Wasm runtime comes with the repository. Clone it and pick a program to try.</p>
+        <div class="pick" role="group" aria-label="Choose a program">
+          <button data-name="maze" aria-pressed="true">Maze</button>
+          <button data-name="runner" aria-pressed="false">HolyC</button>
+          <button data-name="prompt" aria-pressed="false">Prompt</button>
+          <button data-name="templedb" aria-pressed="false">TempleDB</button>
+        </div>
+        <div class="commands">
+          <code id="shell">git clone https://github.com/neonprecinct/TempleOS-Node.git
+cd TempleOS-Node
+<span id="command">node maze.cjs 42</span></code>
+          <button id="copy" type="button">Copy commands</button>
+        </div>
+        <p id="explain" aria-live="polite">HolyC carves 300 rooms and finds the shortest route. Node.js draws the maze in your terminal. Seed 42 gives a 128-step solution.</p>
+        <a id="guide" href="https://github.com/neonprecinct/TempleOS-Node#start-with-maze">Maze guide</a>
+      </div>
+      <div class="gallery">
+        <a id="shot" href="./screenshots/maze.png" target="_blank" rel="noopener"><img id="preview" src="./screenshots/maze.png" alt="Terminal Maze with a yellow 128-step path from S to E" loading="lazy"></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Terry A. Davis created TempleOS and HolyC.</span>
+  <div><a href="https://github.com/neonprecinct/TemplsOSWASM">WebAssembly port</a> <b>/</b> <a href="https://github.com/neonprecinct/TempleOS-Node">Source on GitHub</a></div>
+</footer>
+</body>
+</html>

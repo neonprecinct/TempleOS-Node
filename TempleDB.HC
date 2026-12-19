@@ -152,9 +152,14 @@ I64 DbRun()
     rc=key;
 done:
   // A new challenge for each request prevents reusing an old trace.
-  // Only the Node edition places a ticket on the guest disk.
-  if (rc>=0 && FileFind("T:/Home/Linux/Ticket.TXT")) {
-    ticket=FileRead("T:/Home/Linux/Ticket.TXT",&ticket_len);
+  // Only Ticket.TXT activates the Linux device above. Browser requests
+  // get a separate ticket so the same engine can report its actual work.
+  if (rc>=0 && (FileFind("T:/Home/Linux/Ticket.TXT") ||
+                FileFind("T:/Home/Linux/WebTicket.TXT"))) {
+    if (FileFind("T:/Home/Linux/WebTicket.TXT"))
+      ticket=FileRead("T:/Home/Linux/WebTicket.TXT",&ticket_len);
+    else
+      ticket=FileRead("T:/Home/Linux/Ticket.TXT",&ticket_len);
     if (ticket && ticket_len==16) {
       trace=CAlloc(2304);
       if (trace) {

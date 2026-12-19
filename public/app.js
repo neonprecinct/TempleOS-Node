@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s);
 const names=["All","Apps","Games","Demos","Docs","Music"];
 const icons={
+  pulse:"M2 12h5l3-9 4 18 3-9h5",
   books:"M3 4v16h4V4zM8 5h4v15H8zM14 5l4-1 4 15-4 1zM3 8h4m1 8h4",
   bookmark:"M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z",
   db:"M3 6a9 3.5 0 1 0 18 0a9 3.5 0 1 0-18 0M3 6v12c0 4.7 18 4.7 18 0V6M3 12c0 4.7 18 4.7 18 0",
@@ -285,10 +286,10 @@ async function inspect(){
     result=records;
     const head=el("div","pagehead"),tools=el("div","tools");
     tools.append(btn("Refresh","btn",inspect),btn("Export CSV","primary",()=>exportCSV(records.rows),"export"));
-    if(!window.pagesRequest){
-      const link=el("a","btn","Live HolyC");
-      link.href="/live"; tools.prepend(link);
-    }
+    const link=el("a","btn","Live HolyC");
+    link.href=window.pagesRequest?"./live.html":"/live";
+    link.target="_blank";link.rel="noopener";
+    tools.prepend(link);
     head.append(el("h1","","Database"),tools);
     const tabs=el("div","subnav"),body=el("div");
     const views={

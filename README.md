@@ -1,6 +1,10 @@
 # TempleOS for Node.js
 
-Run HolyC in a terminal, watch a maze solve itself, or try a small database backed by TempleOS. Node.js loads the TempleOS V5.03 WebAssembly port and its RedSea disk. The TempleOS compiler runs the HolyC code.
+Run HolyC in a terminal, watch a maze solve itself, or try TempleDB. For this catalog, TempleOS takes the place of a separate database engine. Node.js loads the TempleOS V5.03 WebAssembly port and its RedSea disk. The TempleOS compiler runs the HolyC code.
+
+**Try it in your browser** · [Project page](https://neonprecinct.github.io/TempleOS-Node/) · [Open TempleDB](https://neonprecinct.github.io/TempleOS-Node/database/) · [HolyC live](https://neonprecinct.github.io/TempleOS-Node/database/live.html)
+
+Run a search and select **Inspect trace** on the project page. The monitor shows HolyC source, row counts, results and the trace in TempleOS blue on yellow. To follow new requests across tabs, select **Follow latest**.
 
 Use Node.js 22.23.4 or newer. The runtime is included and the Node commands need no npm packages. Run them from the repository root. The shared folder and database server require Linux or WSL.
 
@@ -62,7 +66,7 @@ Rename the entry to **Maze 2**. In the monitor, select the **UPDATE** request to
 
 [TempleDB.HC](TempleDB.HC) searches and edits the table and requests synchronization. Node serves the local web app, validates data and performs Linux file I/O for `~/TempleOS/TempleDB.TXT`. Keep the server on localhost. It has no authentication.
 
-The [TempleDB guide](docs/templedb.md) describes the API, backups, sync behavior and the optional static site. Run `node build-pages.cjs dist` to build that site. It stores each visitor's data in their own browser.
+The [TempleDB guide](docs/templedb.md) describes the API, backups, sync behavior and the optional static site. Build the project site with `node build-site.cjs dist` or the standalone catalog with `node build-pages.cjs dist`. Use an empty destination. Both static builds save edits in the browser.
 
 ## Verify the checkout
 
@@ -70,7 +74,7 @@ The [TempleDB guide](docs/templedb.md) describes the API, backups, sync behavior
 node --test test/*.test.cjs
 ```
 
-The tests use temporary directories for file operations. Optional end-to-end checks include `python3 test/prompt.py` with Pexpect, plus `python3 test/sync-ui.py` and `python3 test/pages.py` with Python Playwright and Chromium.
+The tests use temporary directories for file operations. Optional end-to-end checks include `python3 test/prompt.py` with Pexpect, plus `python3 test/sync-ui.py`, `python3 test/pages.py` and `python3 test/site.py` with Python Playwright and Chromium.
 
 ## Credits and runtime
 

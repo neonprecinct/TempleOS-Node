@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HolyC live · TempleDB</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./live.css">
+<script defer src="./activity.js"></script><script defer src="./pages.js"></script><script defer src="./live.js"></script>
+</head>
+<body>
+<header><div class="head wrap">
+ <a href="../" class="logo" title="TempleOS for Node.js home"><img src="./favicon.svg" alt="">TempleDB</a>
+ <a class="libraryLink" target="_blank" rel="noopener" href="./">Open library</a>
+ <span class="connection" id="conn" role="status">Connecting</span>
+</div></header>
+<main class="wrap">
+<div class="intro">
+ <div><h1>HolyC live</h1><p id="intro">HolyC controls file sync. Node.js handles Linux disk access.</p></div>
+ <form id="run" role="search">
+  <input type="search" id="term" aria-label="Search the database" maxlength="100" value="Maze" placeholder="Search all entries">
+  <button class="primary" type="submit">Run query</button>
+ </form>
+</div>
+<div class="key"><span>HolyC in TempleOS</span><small id="hostKey">Node.js and Linux</small></div>
+<section class="syncbar" aria-label="File synchronization">
+ <div class="func" id="device">DbSync()</div>
+ <div class="activity" role="status"><strong id="latest">Checking the guest disk…</strong><div id="direction"></div></div>
+ <button type="button" class="btn" id="sync" title="Check the Linux file and import changes into TempleOS">Sync now</button>
+</section>
+<div id="err" role="alert" hidden></div>
+<p class="note" hidden id="empty">Run a query above or change an entry in the library to see its trace.</p>
+<div id="tracebox" hidden>
+<div class="columns">
+ <section class="program">
+  <div class="bar"><strong>TempleDB.HC</strong><span>DbRun() &nbsp; / &nbsp; source excerpts</span></div>
+  <div id="code" tabindex="0" aria-label="Relevant source lines from the loaded HolyC engine"></div>
+  <div class="base"><span>T:/Home/Linux/Engine.HC</span><button id="full">Full source</button></div>
+ </section>
+ <section class="details">
+  <div class="summary"><b id="op"></b><span id="time"></span></div>
+  <div class="request" id="label"></div>
+  <div class="metrics">
+   <div><strong class="guest" id="scan"></strong>Rows scanned</div>
+   <div><strong class="guest" id="affected"></strong><span id="unit"></span></div>
+   <div><strong id="ms"></strong>Elapsed ms</div>
+  </div>
+  <div class="output"><div class="outhead"><b id="outfile"></b><span id="size"></span></div>
+  <div id="matches"></div></div>
+  <div id="receipt"><b id="ack"></b><span id="message"></span></div>
+  <div class="wire"><div class="outhead"><b>Request.TXT</b><span id="sender">Sent by Node.js</span></div><code id="input"></code></div>
+  <div class="raw"><b>Trace.TXT</b><span>Written by HolyC</span><code id="raw"></code></div>
+ </section>
+</div>
+<div class="between"><h2>Recent requests</h2><button id="follow" hidden>Follow latest</button><span id="hint">Select a request to inspect it</span></div>
+<div id="rows"></div>
+</div>
+<p class="note" id="note">Sync now checks for Linux edits. HolyC imports changes into RedSea and sends writes through L:/TempleDB.TXT. The host validates the ticket, data and file version before replacing the Linux file.</p>
+</main>
+<dialog class="wide" id="all"><form method="dialog"><button class="btn">Close</button></form><pre id="source"></pre></dialog>
+</body></html>

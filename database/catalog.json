@@ -1,0 +1,20 @@
+[
+ [2,0,"Maze","T:/Demo/Games/Maze.HC","Explore a randomly generated maze and find your way to the exit."],
+ [5,1,"Psalmody","T:/Apps/Psalmody/PsalmodyMain.HC","Compose melodies and arrange notes in the TempleOS music editor."],
+ [2,2,"Castle Frankenstein","T:/Demo/Games/CastleFrankenstein.HC","Venture through a haunted castle in this HolyC adventure game."],
+ [1,3,"Sprite Editor","T:/Adam/Gr/SpriteEd.HC","Draw and edit sprites with the built-in TempleOS graphics tools."],
+ [4,4,"Hello, World!","T:/Doc/HelloWorld.DD","A first look at printing text and running a program in HolyC."],
+ [2,5,"Varoom","T:/Demo/Games/Varoom.HC","Take the wheel in a fast-paced racing game written in HolyC."],
+ [3,6,"Game of Life","T:/Demo/Graphics/Life.HC","Watch simple rules turn a grid of cells into evolving patterns."],
+ [1,7,"Time Clock","T:/Apps/TimeClock/TimeClk.HC","Track working hours with a small clock-in and clock-out utility."],
+ [4,8,"RedSea","T:/Doc/RedSea.DD","Read about the native filesystem that stores this database."],
+ [3,9,"Sun and Moon","T:/Demo/Graphics/SunMoon.HC","Explore how celestial shapes are drawn with the graphics library."],
+ [2,10,"Rocket Science","T:/Demo/Games/RocketScience.HC","Inspect the physics and flight controls of a rocket simulation."],
+ [5,1,"God Song","T:/Adam/God/GodSong.HC","See how TempleOS generates music from a sequence of choices."],
+ [4,4,"HolyC Handbook","T:/Doc/HolyC.DD","Learn the syntax and conventions of the language behind TempleOS."],
+ [3,3,"God Doodle","T:/Adam/God/GodDoodle.HC","Follow the drawing routines behind the Shift+F6 shortcut."],
+ [1,11,"Budget","T:/Apps/Budget/BgtMain.HC","Keep track of accounts and expenses in a personal ledger."],
+ [3,6,"Color Palette","T:/Demo/Graphics/Palette.HC","Explore the sixteen colors available to TempleOS programs."],
+ [5,1,"Jukebox","T:/Apps/Psalmody/JukeBox.HC","Look through the code for choosing and playing Psalmody tracks."],
+ [4,8,"File Manager","T:/Doc/FileMgr.DD","Look up the controls for browsing drives and working with files."]
+]

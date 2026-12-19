@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101f43">
+  <title>TempleDB · TempleOS Library</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./art.js" defer></script><script src="./pages.js" defer></script><script src="./app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <a class="logo" href="../" title="TempleOS for Node.js home"><img src="./favicon.svg" width="37" height="37" alt="">TempleDB</a>
+      <nav aria-label="Main">
+        <a href="#library" data-page="library"><i data-ico="books"></i>Library</a>
+        <a href="#saved" data-page="saved"><i data-ico="bookmark"></i>Saved</a>
+        <a href="#database" data-page="database"><i data-ico="db"></i>Database</a>
+        <a href="./live.html" target="_blank" rel="noopener" class="monitor"><i data-ico="pulse"></i>Monitor</a>
+      </nav>
+      <span class="connection" id="connection" role="status">Connecting</span>
+      <button id="new" class="new"><i data-ico="plus"></i><span>Add entry</span></button>
+    </div>
+  </header>
+  <main>
+    <section id="library">
+      <div class="hero">
+        <canvas id="panorama" aria-hidden="true"></canvas>
+        <div class="wrap skytext">
+          <h1 id="title">TempleOS Library</h1>
+          <p id="tagline">Explore programs, games, and documents stored in TempleOS.</p>
+          <form id="search" role="search">
+            <i data-ico="search"></i>
+            <input id="query" type="search" autocomplete="off" aria-label="Search the library" placeholder="Search the library…" maxlength="100">
+            <button class="primary">Search</button>
+          </form>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="controls">
+          <div id="categories" role="group" aria-label="Filter by category"></div>
+          <div class="right">
+            <label class="order"><i data-ico="sort"></i>
+              <select id="sort" aria-label="Sort entries"><option value="initial">Featured</option><option value="alpha">Name A–Z</option><option value="recent">Recently added</option><option value="changed">Last updated</option></select><i data-ico="down"></i>
+            </label>
+            <div id="view" role="group" aria-label="Display">
+              <button title="Grid view" aria-label="Grid view" id="grid"><i data-ico="grid"></i></button>
+              <button title="List view" aria-label="List view" id="list"><i data-ico="list"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="meta"><div id="count" aria-live="polite"></div><button id="timing" title="Inspect the database" hidden></button></div>
+        <div id="entries"></div>
+        <div id="pager" aria-label="Page navigation"></div>
+      </div>
+    </section>
+    <section id="database" class="wrap" hidden></section>
+  </main>
+  <footer class="wrap"><a href="../">← TempleOS for Node.js</a><span>TempleDB <b>/</b> TempleOS V5.03</span><span>HolyC · RedSea · WebAssembly</span></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -38,6 +38,9 @@ p code{color:var(--ink);font-size:.9em}
 .stats{border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
 #count{font:12px Mono,monospace;color:var(--muted)}
 .stats a{font-size:14px}
+.result-note{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.result-note h3{font-size:15px}
+.result-note p{font-size:14px}
 #trace:after,#guide:after{content:"";display:inline-block;width:12px;height:12px;margin-left:5px;background:currentColor;clip-path:polygon(10% 0,100% 0,100% 90%,84% 90%,84% 28%,13% 100%,0 87%,72% 16%,10% 16%)}
 #local{background:#fff;border-top:1px solid var(--line)}
 #local h2{margin-bottom:15px}

@@ -54,6 +54,15 @@ The interactive prompt checks the shared directory before each command. Deleting
 
 ### Watch TempleDB handle a request
 
+Both versions run the same [HolyC program](TempleDB.HC) in TempleOS. Follow a search for **Maze** from the page to the database and back.
+
+| Version | Search and response |
+| --- | --- |
+| [GitHub Pages](https://neonprecinct.github.io/TempleOS-Node/#how) | Page → Web Worker → HolyC in TempleOS → Web Worker → Page |
+| Local server | Browser → Node.js → HolyC in TempleOS → Node.js → Browser |
+
+The Web Worker or Node.js writes the search to `Request.TXT`. HolyC scans `TempleDB.TXT` and writes matching rows to `Results.TXT`. The worker or Node.js reads those rows and returns them to the page. `Results.TXT` stays on the RedSea disk in WebAssembly memory. Each search replaces it.
+
 Start `node server.cjs --trace` and open the [library](http://127.0.0.1:3210/) and [HolyC live](http://127.0.0.1:3210/live).
 
 ![TempleDB’s library shows 18 sample entries, with Maze, Psalmody and Castle Frankenstein in the first row.](docs/screenshots/templedb.png)

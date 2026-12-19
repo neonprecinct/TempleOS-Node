@@ -132,11 +132,13 @@ function render(){
   code(e);
   $("rows").replaceChildren(...events.map(item=>{
     const b=el("button","event","");
-    const badge=el("span","badge",item.op);
-    badge.toggleAttribute("data-write",item.op!=="SELECT");
     b.toggleAttribute("data-failed",!!item.failed);
-    b.append(el("span","",localTime(item)),badge,el("span","",desc(item)),
-      el("span","syncstate",states[item.sync.state]),el("span","",item.ms+" ms"));
+    const guest=item.failed?"":" guest";
+    // Only DbSync acknowledgments come from HolyC. Browser storage reports its own status.
+    const status=item.sync.ack?"syncstate guest":"syncstate";
+    b.append(el("span","",localTime(item)),el("span","badge"+guest,item.op),
+      el("span","description"+guest,desc(item)),el("span",status,states[item.sync.state]),
+      el("span","",item.ms+" ms"));
     b.setAttribute("aria-pressed",String(item.ticket===e.ticket));
     b.onclick=()=>{pinned=item;if(web)history.replaceState(null,"","#"+item.ticket);render();$("tracebox").scrollIntoView({block:"center"})};
     return b;

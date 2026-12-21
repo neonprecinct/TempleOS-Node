@@ -50,6 +50,8 @@ Start `node prompt.cjs --mount`. At the initial `T:/Home>` prompt, enter `Ed("Li
 
 ![The TempleOS prompt evaluates Square(12) as 144, lists the shared directory and reads “Hello from Linux!” from notes.TXT.](docs/screenshots/prompt.png)
 
+Use **F10** or **Ctrl+]** followed by **0** for File, Edit, Insert, Program, View and Help. The guest supplies the active menu. Use the arrows to navigate, Enter to select and Esc to close it.
+
 The interactive prompt checks the shared directory before each command. Deleting a shared file on Linux removes the corresponding guest copy. Deleting a guest file leaves the Linux original intact. Use Ctrl+C to quit. The [prompt guide](docs/prompt.md) covers Ed, F7, Shift+F7, filename limits and conflicting edits.
 
 ### Watch TempleDB handle a request
@@ -83,8 +85,8 @@ The [TempleDB guide](docs/templedb.md) describes the API, backups, sync behavior
 node --test test/*.test.cjs
 ```
 
-The tests use temporary directories for file operations. Optional end-to-end checks include `python3 test/prompt.py` with Pexpect, plus `python3 test/sync-ui.py`, `python3 test/pages.py` and `python3 test/site.py` with Python Playwright and Chromium.
+The tests use temporary directories for file operations. Optional end-to-end checks include `python3 test/prompt.py` and `python3 test/menu.py` with Pexpect, plus `python3 test/sync-ui.py`, `python3 test/pages.py` and `python3 test/site.py` with Python Playwright and Chromium.
 
 ## Credits and runtime
 
-Terry A. Davis created TempleOS and HolyC. The included [runtime](runtime.wasm) packages the kernel and disk from [neonprecinct/TemplsOSWASM at e5f3a8f](https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13). To reproduce it, check out that revision and run `node build.cjs /path/to/TemplsOSWASM`. The [font directory](public/fonts/) includes the licenses for Inter, Jersey 10 and IBM Plex Mono.
+Terry A. Davis created TempleOS and HolyC. The included [runtime](runtime.wasm) packages the kernel and disk from [neonprecinct/TemplsOSWASM at ad3f628](https://github.com/neonprecinct/TemplsOSWASM/tree/ad3f628023238c89a78e74b6781861a539979571). To reproduce it, check out that revision and run `node build.cjs /path/to/TemplsOSWASM`. The [font directory](public/fonts/) includes the licenses for Inter, Jersey 10 and IBM Plex Mono.

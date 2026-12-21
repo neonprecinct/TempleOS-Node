@@ -103,6 +103,19 @@ Only run files you trust. Loading the folder itself does not execute them.
   programs in a mounted session can read and update shared text files.
   All other guest files and definitions remain temporary.
 
+### Pull-down menus
+
+Press **F10** to open the current guest menu. If your terminal takes F10,
+press **Ctrl+]**, release it and press **0**. Move between headings with
+Left and Right. Use Down and Up to choose a command, then press Enter.
+Esc closes the menu and keeps a partly typed line.
+
+Try **View → FileMgr** or **Help → Help**. Some actions need an editable
+document. Applications may supply their own menu labels. The selected
+heading appears in brackets and the current item has a `>` marker.
+Long lists scroll even in a 48 by 12 terminal. This keyboard interface
+also works with `NO_COLOR=1`.
+
 ### Function keys and shortcuts
 
 At the prompt or in `Ed("Word.DD");`, press **F7** for a word or
@@ -153,4 +166,4 @@ It checks the expected boot screen before enabling terminal input.
 The runtime contains the TempleOS V5.03 Wasm port by neonprecinct and
 its compressed RedSea volume, based on the work of Terry A. Davis.
 Source and version are available at
-https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13
+https://github.com/neonprecinct/TemplsOSWASM/tree/ad3f628023238c89a78e74b6781861a539979571

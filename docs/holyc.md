@@ -39,7 +39,7 @@ spaces. Avoid // comments. The file mode is for short examples like total.HC.
 ## Origin and optional rebuild
 
 The demo packages the WebAssembly runtime and RedSea volume from
-https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13
+https://github.com/neonprecinct/TemplsOSWASM/tree/ad3f628023238c89a78e74b6781861a539979571
 and adapts the Node host in tests/consolecheck.cjs. The TempleOS V5.03
 source is by Terry A. Davis. The runtime.wasm file contains the original
 module with a compressed disk in a custom section. It works without

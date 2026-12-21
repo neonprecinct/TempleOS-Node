@@ -2,7 +2,7 @@
 "use strict";
 // TempleOS V5.03 text terminal for the HolyC Node demo.
 // Uses the existing Wasm kernel, compiler, task scheduler, disk and text cells.
-// Based on the Node/browser hosts in neonprecinct/TemplsOSWASM (e5f3a8f).
+// Based on the Node/browser hosts in neonprecinct/TemplsOSWASM.
 const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline");
@@ -298,6 +298,7 @@ function boot() {
     date: () => (BigInt(Date.now()) << 32n) / 86400000n + (719527n << 32n)};
   os = new WebAssembly.Instance(kernel,{browser,math:Math}).exports;
   new Uint8Array(os.memory.buffer).set(gunzipSync(Buffer.from(disk)),os.mount());
+  if (interactive) os.terminalMenu(); // request guest menu labels during paint
   os.resize(640,480);
   os.key(110); // decline installation
   os.key(110); // skip tour
@@ -309,13 +310,49 @@ function boot() {
     throw Error("Unexpected guest display layout. Use runtime.wasm from the original Node demo.");
 }
 
-// This build retains the composed screen as 32-bit cells at this byte offset.
-// Check its layout at boot. Only printable characters may reach the host TTY.
-const screenOffset = 483715584;
+// Read the live labels and selection produced by the same guest DrawMenu
+// as the graphical display. Each record is one flag byte and 32 name bytes.
+// Avoid writing any control sequences or unchecked guest bytes to the TTY.
+function paintMenu(lines,width) {
+  const ptr=os.terminalMenu();
+  if (!ptr) return false;
+  const labels=new Uint8Array(os.memory.buffer,ptr,513*33);
+  const headings=[], items=[];
+  for (let i=0;i<512 && labels[i*33];i++) {
+    const flags=labels[i*33];
+    let name="";
+    for(let j=i*33+1;j<i*33+33 && labels[j];j++) {
+      const c=labels[j];
+      name+=c>=32 && c<127 ? String.fromCharCode(c) : "?";
+    }
+    (flags&1 ? headings : items).push({name,hot:!!(flags&4),checked:!!(flags&8)});
+  }
+  if(!headings.length) return false;
+  let bar="", column=0;
+  for(const h of headings) {
+    if (h.hot) column=bar.length;
+    bar+=(h.hot ? "["+h.name+"]" : " "+h.name+" ")+" ";
+  }
+  const strip=(line,active)=> {
+    const fixed=line.slice(0,width).padEnd(width);
+    return colour ? ESC+(active ? "34;103m" : "93;44m")+fixed+reset : fixed;
+  };
+  const left=Math.max(0, Math.min(bar.length-width, column-Math.floor(width/4)));
+  lines[0]=strip(bar.slice(left),false);
+  const visible=lines.length-1, focus=items.findIndex(it=>it.hot);
+  const start=Math.max(0,Math.min(items.length-visible,focus-visible+1));
+  const indent=Math.min(Math.max(0,column-left),width-4-Math.max(0,...items.map(it=>it.name.length)));
+  for (let i=0;i<visible && start+i<items.length;i++) {
+    const {name,hot,checked}=items[start+i];
+    const more=i===0 && start>0 ? "^" : i===visible-1 && start+visible<items.length ? "v" : " ";
+    lines[i+1]=strip(" ".repeat(Math.max(0,indent))+(hot?">":" ")+(checked?"*":" ")+name+" "+more,hot);
+  }
+  return true;
+}
 const ansi = [30,34,32,36,31,35,33,37,90,94,92,96,91,95,93,97];
 function readScreen(style,caret=interactive) {
   os.paint(0);
-  const cells = new Uint32Array(os.memory.buffer,screenOffset,cols*rows);
+  const cells = new Uint32Array(os.memory.buffer,os.terminalCells(),cols*rows);
   const lines = [];
   // Strip the window manager's status line, caption and borders.
   for (let y=2;y<rows-1;y++) {
@@ -350,9 +387,10 @@ function resize() {
 function render() {
   if (!active || out.columns<48 || out.rows<12) return;
   const lines=readScreen(colour);
+  const menu=paintMenu(lines,cols-2);
   const state=os.inputWaiting() ? "Waiting for input or timer" : "Live CD";
   const storage=mount ? "~/TempleOS | Ctrl+] w screen" : "Ctrl+] keys | No disk saves";
-  const status=(prefix ? keyHint() : notice ? " "+notice : " TempleOS 5.03 | "+state+" | "+storage+" | Ctrl+C exits").slice(0,cols-3);
+  const status=(prefix ? keyHint() : notice ? " "+notice : menu ? " Arrows move | Enter selects | Esc closes" : " F10 menu | TempleOS 5.03 | "+state+" | "+storage+" | Ctrl+C exits").slice(0,cols-3);
   lines.push(colour ? ESC+"97;44m"+status.padEnd(cols-2)+reset : status);
   let buffer="";
   for (let i=0;i<lines.length;i++) {
@@ -433,9 +471,11 @@ function guestKey({name,scan,flags,ch}) {
   if (flags===(CTRL|ALT) && (name==="n" || name==="tab") &&
       os.inputWaiting() && os.focusWaitingTerminal(0,0,1)) return;
   const peer=os.peerTyping();
+  const base=scan&127;
+  if (!flags && [68,1,28,75,77,72,80].includes(base)) {
+    if (os.menuKey(base)) return;
+  } else os.menuKey(0); // dismiss without losing the next typed character
   if ((os.inputWaiting() && !peer) || os.readerWaiting()) {
-    const base=scan&127;
-    if (!flags && [68,1,28,75,77,72,80].includes(base) && os.menuKey(base)) return;
     os.keyEvent(ch,scan,flags,0);
     if (os.inputWaiting() && !os.peerTyping()) os.keyEvent(ch,scan,flags,1);
     else os.releaseKeys();
@@ -505,6 +545,7 @@ function dispatch(s,key) {
     if (event.name==="c" || event.name==="d") return stop();
     if (event.name==="e") event={name:"escape",scan:1,flags:0,ch:-1};
     else if (event.name==="b") {
+      os.menuKey(0);
       if (os.inputWaiting()) os.keyEvent(99,46,CTRL|ALT,0);
       else os.key(27);
       return;

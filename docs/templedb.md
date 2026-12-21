@@ -271,7 +271,7 @@ Chromium. Run `python3 test/sync-ui.py` for the Node monitor and
 subpath, including cross-tab updates, trace selection and history clearing.
 
 TempleOS V5.03 and HolyC are the work of Terry A. Davis. The Wasm port is
-[neonprecinct/TemplsOSWASM at e5f3a8f](https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13).
+[neonprecinct/TemplsOSWASM at ad3f628](https://github.com/neonprecinct/TemplsOSWASM/tree/ad3f628023238c89a78e74b6781861a539979571).
 The included `build.cjs` repacks that checkout's kernel and RedSea volume.
 The service numbers in this harness target that build. TempleDB is an
 additional HolyC program. The fonts Inter, Jersey 10 and IBM Plex Mono are
